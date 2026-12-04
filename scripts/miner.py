@@ -129,7 +129,7 @@ def mine_corpus_signals(corpus_index: Dict[str, Any]) -> Dict[str, Any]:
         sid = src["source_id"]
         pmap = paras_by_src.get(sid, {})
         for pid, p in pmap.items():
-            text = p.get("text", "")
+            text = (p.get("text", "") or "")[:12000]
             sec = p.get("section", "body")
 
             # 1a. Acronyms: Full Name (ACR)

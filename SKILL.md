@@ -3,13 +3,15 @@ name: literature-kg-builder
 description: Build verifiable, evidence-bound multi-paper scientific Literature Knowledge Graphs (文献知识图谱构建) with automated pre-extraction signal mining (homonym alerts, XML formula diffs, intra-paper numeric conflict radar, citation/hedging tags, unreported SI cues), two-tier concept/instance alignment, true two-stage incremental ID-preserving updates, substantive executable graph queries, executive Markdown/PNG/PDF reporting, and a 12-point programmatic verification gate.
 ---
 
-# Literature Knowledge Graph Builder (`literature-kg-builder` v2.0)
+# Literature Knowledge Graph Builder (`literature-kg-builder` v2.1)
 
 **第一铁律**：先逐字读取 `/input/case.json` 与 `/input/task.md`，抠出 `output_contract` 的确切 JSON 字段名、必交文件名与查询数量要求。**实际输入文件和原论文是唯一事实依据——绝不依据错误领域标签、未提供的图像像素或缺失的补充材料补造数据。**
 
-## Budget & Operational Guardrails（运行预算与红线）
+## Budget & Operational Guardrails（运行预算与极速收口红线）
 
-- **预算**：`64` 次模型请求 / `900s` 总时长 / `16,384` tokens/次。目标在 **7–10 次工具调用、120–240 秒内**完成全部 12 项核验并达到 `case_status: "complete"`。超过 `600s` 或 `42` 次请求时立即执行 Step 5–7 收口交付。
+- **预算与节奏**：`64` 次模型请求 / `900s` 总时长 / `16,384` tokens/次。目标在 **6–8 次工具调用、90–180 秒内**一次收敛通过 12/12 核验并达到 `case_status: "complete"`，避免长尾轮次触发超时或上游抖动。
+- **抽取聚焦原则**：优先保证高质量覆盖全部核心实体类型（每篇 **8–15 个高证据核心节点** + **10–20 条高价值有向关系**，覆盖 `mined_brief.md` 全部合并/不合并项、全部冲突与缺失项，以及 **4–5 个实质科研查询**），切忌在边缘低价值实体上消耗轮次。
+- **硬收口点**：若已用超过 `500s` 或 `32` 次请求，立即执行 Step 5–7 收口交付。
 - **动态定位 Skill 目录**（禁止硬编码单路径）：
 ```bash
 SKILL_DIR="$( [ -d /skills/weekly-skill ] && echo /skills/weekly-skill || echo /app/submission )"

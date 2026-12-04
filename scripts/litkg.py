@@ -574,6 +574,14 @@ def try_render_visual_previews(graph: Dict[str, Any], out_dir: Path) -> Dict[str
     except Exception:
         return {}
 
+    try:
+        return _render_visual_previews_impl(graph, out_dir, plt, Line2D)
+    except Exception:
+        return {}
+
+
+def _render_visual_previews_impl(graph: Dict[str, Any], out_dir: Path, plt: Any, Line2D: Any) -> Dict[str, str]:
+
     nodes = graph.get("nodes", [])
     edges = graph.get("edges", [])
     if not nodes:

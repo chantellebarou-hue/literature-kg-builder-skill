@@ -265,11 +265,14 @@ def _snap_quote_to_paragraph(quote: str, para_text: str) -> Optional[Tuple[str, 
         if all(number_present_in_text(n, snippet) for n in q_nums):
             return snippet, start, end, 0.99
 
-    # 2. Sliding word-window alignment (for tiny ellipsis/hyphen/typo slips, threshold >= 0.88)
+    # 2. Sliding word-window alignment (fast token-overlap prefilter + threshold >= 0.88)
     p_tokens = list(re.finditer(r"\S+", p_clean))
     q_tokens = q_clean.split()
-    if len(q_tokens) < 3 or len(p_tokens) < 3:
+    if len(q_tokens) < 3 or len(p_tokens) < 3 or len(p_tokens) > 1500:
         return None
+
+    q_word_set = set(re.findall(r"[a-z0-9\u4e00-\u9fff]+", q_norm))
+    p_token_words = [set(re.findall(r"[a-z0-9\u4e00-\u9fff]+", _match_norm(m.group(0)))) for m in p_tokens]
 
     win_len = len(q_tokens)
     best_ratio = 0.0
@@ -280,6 +283,12 @@ def _snap_quote_to_paragraph(quote: str, para_text: str) -> Optional[Tuple[str, 
         if wlen > len(p_tokens):
             continue
         for i in range(0, len(p_tokens) - wlen + 1):
+            if q_word_set:
+                win_words: Set[str] = set()
+                for k in range(i, i + wlen):
+                    win_words.update(p_token_words[k])
+                if len(q_word_set & win_words) / len(q_word_set) < 0.55:
+                    continue
             c_start = p_tokens[i].start()
             c_end = p_tokens[i + wlen - 1].end()
             cand_raw = p_clean[c_start:c_end]

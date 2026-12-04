@@ -1,7 +1,7 @@
 {
   "name": "literature-kg-builder",
-  "version": "2.0.0",
-  "title": "Literature Knowledge Graph Builder v2 (Signal-Mined, Two-Tier, Incremental LitKG)",
+  "version": "2.1.0",
+  "title": "Literature Knowledge Graph Builder v2.1 (Signal-Mined, Two-Tier, Incremental LitKG)",
   "challenge_id": "product-arena-10-760d1a0b",
   "topic": "阅读15｜文献知识图谱构建",
   "description": "Zero-dependency Python + Agent workflow for verifiable multi-paper scientific Literature Knowledge Graphs: deterministic pre-extraction signal mining (homonym/merge/XML-formula/intra-paper-conflict/citation/SI radar), two-tier concept/instance alignment, true two-stage incremental ID-preserving updates, substantive executable graph queries, semantic-web JSON-LD/GraphML/CSV/Mermaid/Markdown/PNG/PDF exports, and a 12-point verification gate.",
