@@ -1,0 +1,6 @@
+# Core LitKG toolkit (`scripts/litkg.py`, `corpus_loader.py`, `kg_engine.py`, `kg_query.py`)
+# requires ONLY Python 3.9+ standard library — ZERO third-party packages required!
+#
+# Optional runtime enhancements (gracefully auto-detected when present in the sandbox image):
+# pymupdf>=1.23.0     # Fast native PDF page extraction when real PDFs are provided
+# matplotlib>=3.7.0   # Optional static PNG preview (--render-preview) at runtime

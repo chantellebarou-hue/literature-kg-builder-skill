@@ -1,0 +1,31 @@
+{
+  "name": "literature-kg-builder",
+  "version": "2.0.0",
+  "title": "Literature Knowledge Graph Builder v2 (Signal-Mined, Two-Tier, Incremental LitKG)",
+  "challenge_id": "product-arena-10-760d1a0b",
+  "topic": "阅读15｜文献知识图谱构建",
+  "description": "Zero-dependency Python + Agent workflow for verifiable multi-paper scientific Literature Knowledge Graphs: deterministic pre-extraction signal mining (homonym/merge/XML-formula/intra-paper-conflict/citation/SI radar), two-tier concept/instance alignment, true two-stage incremental ID-preserving updates, substantive executable graph queries, semantic-web JSON-LD/GraphML/CSV/Mermaid/Markdown/PNG/PDF exports, and a 12-point verification gate.",
+  "entrypoint": "SKILL.md",
+  "cli_entrypoint": "scripts/litkg.py",
+  "runtime_requirements": {
+    "python": ">=3.9",
+    "mandatory_pip_packages": [],
+    "optional_packages": ["pymupdf", "matplotlib"]
+  },
+  "capabilities": [
+    "multi_format_corpus_inspection_with_material_id_reconciliation",
+    "same_paper_multiformat_deduplication",
+    "deterministic_pre_extraction_signal_mining",
+    "cross_paper_homonym_and_synonym_radar",
+    "jats_xml_formula_diff_verification",
+    "intra_paper_numeric_discrepancy_radar",
+    "two_tier_concept_instance_ontology",
+    "explicit_merge_and_non_merge_adjudication",
+    "true_two_stage_incremental_id_preserving_update",
+    "smart_unicode_verbatim_quote_auto_snapper",
+    "substantive_executable_graph_queries",
+    "multi_format_export_json_jsonld_csv_graphml_mermaid_report_png_pdf",
+    "twelve_point_programmatic_verification_gate"
+  ],
+  "license": "MIT"
+}

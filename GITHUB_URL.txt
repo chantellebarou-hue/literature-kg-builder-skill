@@ -1,0 +1,2 @@
+https://github.com/chantellebarou-hue/literature-kg-builder-skill
+SKILL.md

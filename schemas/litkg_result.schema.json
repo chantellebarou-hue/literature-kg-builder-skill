@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://litkg.local/schemas/litkg_result.schema.json",
+  "title": "Evidence-Bound Literature Knowledge Graph Result v1",
+  "description": "Formal machine-readable schema for Literature Knowledge Graph construction outputs, provenance bindings, cross-paper alignment/non-merge decisions, executed queries, incremental change records, and 12-point verification reports.",
+  "type": "object",
+  "required": [
+    "case_id",
+    "status",
+    "parse_status",
+    "case_status",
+    "sources",
+    "knowledge_graph",
+    "alignment_decisions",
+    "executed_queries",
+    "uncertainty",
+    "change_records",
+    "verification"
+  ],
+  "$defs": {
+    "evidenceBinding": {
+      "type": "object",
+      "required": ["source_id", "locator_type", "paragraph_id", "quote"],
+      "properties": {
+        "source_id": { "type": "string", "minLength": 1 },
+        "locator_type": {
+          "type": "string",
+          "enum": ["jats_paragraph_id", "pdf_page", "section_line_range", "table_cell", "figure_caption"]
+        },
+        "paragraph_id": { "type": "string", "minLength": 1 },
+        "section": { "type": "string" },
+        "page": { "type": ["integer", "null"], "minimum": 1 },
+        "quote": { "type": "string", "minLength": 6 },
+        "verification": {
+          "type": "object",
+          "properties": {
+            "valid": { "type": "boolean" },
+            "match_mode": { "type": "string" },
+            "xml_verified": { "type": "boolean" },
+            "issues": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "kgNode": {
+      "type": "object",
+      "required": ["node_id", "canonical_name", "entity_type", "node_tier", "source_ids", "evidence"],
+      "properties": {
+        "node_id": { "type": "string", "minLength": 1 },
+        "canonical_name": { "type": "string", "minLength": 1 },
+        "entity_type": {
+          "type": "string",
+          "enum": ["Researcher", "Material", "Method", "Task", "Metric", "Conclusion", "Dataset", "Condition"]
+        },
+        "node_tier": {
+          "type": "string",
+          "enum": ["canonical_concept", "study_instance"]
+        },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "surface_forms": { "type": "array", "items": { "type": "string" } },
+        "attribution": {
+          "type": "string",
+          "enum": ["author_direct_result", "author_methodology", "cited_prior_work", "hypothesis_or_speculation", "background_definition"]
+        },
+        "conditions": { "type": ["string", "object", "array"] },
+        "numeric_values": { "type": "array", "items": { "type": ["string", "number"] } },
+        "source_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceBinding" }, "minItems": 1 }
+      }
+    },
+    "kgEdge": {
+      "type": "object",
+      "required": ["edge_id", "source", "target", "relation_type", "attribution", "evidence_strength", "conditions", "evidence"],
+      "properties": {
+        "edge_id": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "relation_type": {
+          "type": "string",
+          "enum": [
+            "uses", "applies_to", "evaluates_on", "measures", "compares",
+            "outperforms", "underperforms", "supports", "contradicts",
+            "correlates_with", "causes", "synthesizes", "composed_of",
+            "derived_from", "reports_conclusion", "cites_claim",
+            "authored_by", "instance_of", "has_condition", "measured_on"
+          ]
+        },
+        "direction_verified": { "type": "boolean" },
+        "attribution": {
+          "type": "string",
+          "enum": ["author_direct_result", "author_methodology", "cited_prior_work", "hypothesis_or_speculation", "background_definition"]
+        },
+        "evidence_strength": {
+          "type": "string",
+          "enum": ["direct_empirical", "analytical_derivation", "cited_secondary", "qualitative_claim", "speculative"]
+        },
+        "conditions": { "type": ["string", "object", "array"] },
+        "claim_summary": { "type": "string" },
+        "numeric_values": { "type": "array", "items": { "type": ["string", "number"] } },
+        "is_cross_paper": { "type": "boolean" },
+        "source_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceBinding" }, "minItems": 1 }
+      }
+    },
+    "alignmentDecision": {
+      "type": "object",
+      "required": ["decision_id", "candidate_a", "candidate_b", "decision", "basis_and_evidence"],
+      "properties": {
+        "decision_id": { "type": "string" },
+        "candidate_a": { "type": "object" },
+        "candidate_b": { "type": "object" },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "merge_as_canonical_concept",
+            "do_not_merge_distinct_instance",
+            "do_not_merge_homonym",
+            "do_not_merge_scope_or_condition_mismatch",
+            "do_not_merge_same_paper_multi_format",
+            "uncertain_insufficient_evidence"
+          ]
+        },
+        "target_canonical_id": { "type": ["string", "null"] },
+        "separate_node_ids": { "type": "array", "items": { "type": "string" } },
+        "basis_and_evidence": { "type": "string" },
+        "risk_prevented": { "type": "string" }
+      }
+    },
+    "executedQuery": {
+      "type": "object",
+      "required": ["query_id", "question", "query_type", "executed_by", "answer_status", "answer_summary", "result_subgraph", "supporting_evidence", "uncertain_or_unanswerable"],
+      "properties": {
+        "query_id": { "type": "string" },
+        "question": { "type": "string" },
+        "query_type": { "type": "string" },
+        "executed_by": { "type": "string", "const": "scripts/kg_query.py" },
+        "answer_status": { "type": "string", "enum": ["answered", "partially_answered", "indeterminate_or_not_in_corpus"] },
+        "answer_summary": { "type": "string" },
+        "result_subgraph": {
+          "type": "object",
+          "required": ["node_ids", "edge_ids"],
+          "properties": {
+            "node_ids": { "type": "array", "items": { "type": "string" } },
+            "edge_ids": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "supporting_evidence": { "type": "array", "items": { "type": "object" } },
+        "uncertain_or_unanswerable": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "properties": {
+    "case_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["complete", "partial", "incomplete", "blocked", "failed"] },
+    "parse_status": { "type": "string", "enum": ["ok", "partial", "failed"] },
+    "case_status": { "type": "string", "enum": ["complete", "partial", "incomplete", "blocked", "failed"] },
+    "summary": { "type": "string" },
+    "sources": { "type": "array", "items": { "type": "object" } },
+    "knowledge_graph": {
+      "type": "object",
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": { "type": "array", "items": { "$ref": "#/$defs/kgNode" } },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/kgEdge" } }
+      }
+    },
+    "alignment_decisions": { "type": "array", "items": { "$ref": "#/$defs/alignmentDecision" } },
+    "executed_queries": { "type": "array", "items": { "$ref": "#/$defs/executedQuery" }, "minItems": 3 },
+    "uncertainty": {
+      "type": "object",
+      "required": ["unavailable_modalities", "conflicts", "unreported_items"],
+      "properties": {
+        "unavailable_modalities": { "type": "array", "items": { "type": "string" } },
+        "conflicts": { "type": "array", "items": { "type": "object" } },
+        "unreported_items": { "type": "array" }
+      }
+    },
+    "change_records": { "type": "array", "items": { "type": "object" } },
+    "verification": {
+      "type": "object",
+      "required": ["parse_status", "case_status", "passed_count", "total_checks", "checks"]
+    }
+  }
+}
